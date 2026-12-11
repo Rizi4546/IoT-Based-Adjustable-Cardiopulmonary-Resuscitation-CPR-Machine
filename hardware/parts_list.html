@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IoT-Based Automated CPR Machine — Parts List (12 V Drill Motor Drive)</title>
+<style>
+  @page { size: A4; margin: 15mm 13mm 14mm 13mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", "Calibri", Arial, sans-serif;
+    font-size: 9.4pt; line-height: 1.45; color: #1c1c1c; margin: 0;
+  }
+  h1 { font-size: 17.5pt; color: #1F3864; margin: 0 0 2mm 0; line-height: 1.2; }
+  .subtitle { font-size: 10.5pt; color: #2E75B6; font-weight: 600; margin: 0 0 3mm 0; }
+  .meta { font-size: 8.2pt; color: #666; margin-bottom: 5mm; }
+  h2 {
+    font-size: 11.2pt; color: #1F3864; margin: 7mm 0 2.5mm 0;
+    padding-bottom: 1.2mm; border-bottom: 1.3pt solid #2E75B6;
+    page-break-after: avoid;
+  }
+  h3 { font-size: 9.8pt; color: #1F3864; margin: 4mm 0 1.5mm 0; page-break-after: avoid; }
+  p { margin: 0 0 2.2mm 0; }
+  ul, ol { margin: 0 0 2.5mm 0; padding-left: 5.5mm; }
+  li { margin-bottom: 1.2mm; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 3mm 0; font-size: 8.5pt; }
+  th {
+    background: #1F3864; color: #ffffff; text-align: left;
+    padding: 1.7mm 1.8mm; font-size: 8.2pt; font-weight: 600;
+    border: 0.4pt solid #1F3864;
+  }
+  td { padding: 1.5mm 1.8mm; border: 0.4pt solid #c8d2e0; vertical-align: top; }
+  tr:nth-child(even) td { background: #F2F6FB; }
+  tr { page-break-inside: avoid; }
+  td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td.ctr { text-align: center; white-space: nowrap; }
+  a { color: #1F4E9C; text-decoration: none; border-bottom: 0.4pt solid #9fb6d8; }
+  .note {
+    background: #FFF7E6; border-left: 3pt solid #C55A11;
+    padding: 3mm 3.5mm; margin: 3mm 0 4mm 0; font-size: 8.9pt;
+  }
+  .note strong { color: #8A3B06; }
+  .keybox {
+    background: #EAF1FA; border-left: 3pt solid #2E75B6;
+    padding: 3mm 3.5mm; margin: 3mm 0 4mm 0; font-size: 9pt;
+  }
+  .total {
+    background: #1F3864; color: #fff; padding: 2.6mm 3.5mm;
+    font-size: 9.6pt; font-weight: 600; margin: 1mm 0 4mm 0;
+  }
+  .total span { float: right; }
+  .small { font-size: 7.8pt; color: #666; }
+  .warn { color: #A02020; font-weight: 600; }
+  .tag {
+    display: inline-block; font-size: 7pt; font-weight: 700; color: #fff;
+    background: #C55A11; padding: 0.3mm 1.4mm; border-radius: 1mm;
+    vertical-align: middle; margin-left: 1mm;
+  }
+  .avoid-break { page-break-inside: avoid; }
+  footer {
+    margin-top: 6mm; padding-top: 2mm; border-top: 0.5pt solid #bbb;
+    font-size: 7.4pt; color: #777;
+  }
+</style>
+</head>
+<body>
+
+<h1>IoT-Based Automated CPR Machine</h1>
+<p class="subtitle">Bill of Materials — adapted for a 12 V drill motor (~20 N·m)</p>
+<p class="meta">Bangladesh procurement list &middot; Compiled 2 December 2026 &middot; Prices from RoboticsBD, TechShopBD, BDTronics and BME listings (BDT, incl. VAT where listed)</p>
+
+<h2>1. Summary</h2>
+<p>This list rebuilds the component set around the available <strong>12 V cordless-drill motor (~20 N·m)</strong> instead of the 15 N·m, 100 rpm worm-gear motor assumed in the proposal. All electronics are off-the-shelf modules stocked in Dhaka; the frame, crank and rod are machined locally.</p>
+
+<div class="keybox">
+<strong>Design point to build to first:</strong> crank radius <strong>r = 20 mm</strong> (40 mm stroke), <strong>100 compressions/min</strong>.
+Peak crank torque = F &times; r = 550 N &times; 0.020 m &asymp; <strong>11 N·m</strong>, about <strong>16 A</strong> at 12 V — comfortably inside a drill in low gear at roughly 25% PWM.
+At r = 25 mm (50 mm stroke) you need 13.75 N·m plus friction &asymp; 17 N·m and ~24 A, which is at or beyond the continuous limit of both the drill and the BTS7960 module. Lengthen the crank pin only after measuring force and current.
+</div>
+
+<h2>2. What the drill motor changes</h2>
+<table>
+<thead>
+<tr><th style="width:26%">Proposal assumed</th><th style="width:37%">Replacement part</th><th>Reason</th></tr>
+</thead>
+<tbody>
+<tr><td>15 N·m worm-gear motor, 100 rpm, self-locking</td><td>Drill motor + PWM + crank-position sensor</td><td>Drill spins 400–1500 rpm and back-drives freely; speed must be closed-loop on measured crank rate</td></tr>
+<tr><td>Integrated shaft encoder</td><td>A3144 hall sensor + magnet on crank disc</td><td>Cheapest reliable cpm and phase measurement; no shaft machining for an encoder</td></tr>
+<tr><td>INA219 current sensor (3.2 A max)</td><td>ACS758 50 A hall current sensor</td><td>Drill draws 16–28 A; the INA219's 0.1 Ω shunt cannot pass it</td></tr>
+<tr><td>50 kg load cell (490 N)</td><td>4 &times; 50 kg half-bridge cells (200 kg) or 100 kg bar cell</td><td>Target force is 550 N = 56 kg, i.e. 112% of a single 50 kg cell</td></tr>
+<tr><td>Worm gear holds position on power loss</td><td>Flywheel + NC-wired E-stop + mechanical end stop</td><td>No self-locking; stored energy must be removed mechanically, not in firmware</td></tr>
+</tbody>
+</table>
+
+<h2>3. Control and sensing</h2>
+<table>
+<thead>
+<tr><th style="width:24%">Part</th><th style="width:30%">Notes</th><th style="width:6%">Qty</th><th style="width:10%">BDT</th><th>Source</th></tr>
+</thead>
+<tbody>
+<tr><td>ESP32-WROOM-32, 38-pin</td><td>Wi-Fi, dual core; cheaper than the 30-pin version</td><td class="ctr">1</td><td class="num">519</td><td><a href="https://store.roboticsbd.com/development-boards/1820-esp-32s-esp-wroom-32-development-board-38p-nodemcu-robotics-bangladesh.html">RoboticsBD</a></td></tr>
+<tr><td>MPU6050 (GY-521)</td><td>Depth and rate from pad acceleration</td><td class="ctr">1</td><td class="num">372</td><td><a href="https://store.roboticsbd.com/robotics-parts/104-6dof-accelerometer-gyroscope-gy-521-mpu-6050-robotics-bangladesh.html">RoboticsBD</a></td></tr>
+<tr><td>VL53L0X ToF sensor</td><td>Independent 1 mm depth reference; unaffected by motor field</td><td class="ctr">1</td><td class="num">450</td><td><a href="https://store.roboticsbd.com/sensors/554-gy-vl53l0xv2v-vl53l0x-time-of-flight-distance-sensor-breakout-module-robotics-bangladesh.html">RoboticsBD</a></td></tr>
+<tr><td>HX711 24-bit amplifier</td><td>80 SPS mode is sufficient for the 1.8 Hz compression waveform</td><td class="ctr">1</td><td class="num">130</td><td><a href="https://store.roboticsbd.com/robotics-parts/344-weighing-sensor-24-bit-load-cell-amplifier-hx711-robotics-bangladesh.html">RoboticsBD</a></td></tr>
+<tr><td>50 kg half-bridge load cells</td><td>4 cells wired as one bridge = 200 kg; bolts flat under the pad plate, easiest to fabricate</td><td class="ctr">4</td><td class="num">164 ea</td><td><a href="https://store.roboticsbd.com/sensors/2149-50kg-half-bridge-experiments-body-scale-load-cell-sensor-robotics-bangladesh.html">RoboticsBD</a></td></tr>
+<tr><td><em>Alternative:</em> 100 kg bar load cell</td><td>Single cell if you prefer a cantilever mount instead of a plate</td><td class="ctr">1</td><td class="num">2,850</td><td><a href="https://techshopbd.com/product/load-cell-100kg">TechShopBD</a></td></tr>
+<tr><td>MAX30102 pulse oximeter</td><td>Pulse detection inhibits compression (safety interlock)</td><td class="ctr">1</td><td class="num">545</td><td><a href="https://store.roboticsbd.com/sensors/2303-max30102-heart-rate-and-pulse-oximeter-sensor-module-robotics-bangladesh.html">RoboticsBD</a></td></tr>
+<tr><td>DS18B20 waterproof probe</td><td>Patient temperature. Buy a second one for the motor body — brushed drills run hot at low PWM</td><td class="ctr">1–2</td><td class="num">199 ea</td><td><a href="https://store.roboticsbd.com/robotics-parts/414-waterproof-ds18b20-compatible-digital-temperature-sensor-robotics-bangladesh.html">RoboticsBD</a></td></tr>
+<tr><td>ACS758 50 A hall current sensor</td><td>Replaces the INA219; feeds the software current (force) limit</td><td class="ctr">1</td><td class="num">≈1,000</td><td><a href="https://store.roboticsbd.com/current/2361-cjmcu-758-acs758lcb-050b-pff-t-hall-current-sensor-module-robotics-bangladesh.html">RoboticsBD</a> · <a href="https://www.bdtronics.com/acs758-50a-acs758lcb-050b-current-sensor-2.html">BDTronics</a></td></tr>
+<tr><td>A3144 hall sensor module</td><td>Two off: one pulse per revolution plus a home mark on the crank disc</td><td class="ctr">2</td><td class="num">68 ea</td><td><a href="https://store.roboticsbd.com/sensors/2073-a3144-hall-effect-sensor-module-robotics-bangladesh.html">RoboticsBD</a></td></tr>
+</tbody>
+</table>
+
+<h2>4. Power and drive</h2>
+<table>
+<thead>
+<tr><th style="width:24%">Part</th><th style="width:30%">Notes</th><th style="width:6%">Qty</th><th style="width:10%">BDT</th><th>Source</th></tr>
+</thead>
+<tbody>
+<tr><td>BTS7960 43 A motor driver <span class="tag">HEATSINK</span></td><td>Rated 43 A peak but only ~25 A continuous with a heatsink. Add one, and use 20 kHz PWM</td><td class="ctr">1</td><td class="num">490</td><td><a href="https://store.roboticsbd.com/imugyrocompass/742-motor-driver-43a-bts7960-robotics-bangladesh.html">RoboticsBD</a></td></tr>
+<tr><td>LM2596 buck converter 12→5 V</td><td>One for ESP32 and OLED, one for the sensor rail</td><td class="ctr">2</td><td class="num">101 ea</td><td><a href="https://store.roboticsbd.com/components/406-lm2596-dc-dc-step-down-adjustable-power-supply-module-3a-max-buck-converter-robotics-bangladesh.html">RoboticsBD</a></td></tr>
+<tr><td>12 V 7 Ah sealed lead-acid (Long LG7-12)</td><td>16 A draw gives roughly 25 min runtime — ample for 2-minute cycles</td><td class="ctr">1</td><td class="num">2,550</td><td><a href="https://bme.com.bd/long-12v-7ah-battery">BME</a></td></tr>
+<tr><td>12 V SLA charger</td><td>Local electrical shop</td><td class="ctr">1</td><td class="num">≈750</td><td>Nawabpur Road</td></tr>
+<tr><td>30 A blade fuse + holder</td><td>Mandatory with a drill-sized stall current</td><td class="ctr">1</td><td class="num">≈150</td><td>Nawabpur Road</td></tr>
+</tbody>
+</table>
+
+<div class="note">
+<strong>Cost saving:</strong> if the drill's own battery pack and charger still work, reuse them and delete the SLA battery and charger rows. That removes about <strong>BDT 3,300</strong> and avoids running 16 A through improvised wiring.
+</div>
+
+<h2>5. Drivetrain and mechanism</h2>
+<p>These are drill-specific. The critical part is the crank disc: it needs a <strong>10 mm turned shaft with a filed flat</strong> so the drill chuck grips it without slipping, and <strong>two tapped pin holes at r = 20 mm and r = 25 mm</strong> so the stroke can be changed after testing.</p>
+<table>
+<thead>
+<tr><th style="width:24%">Part</th><th style="width:30%">Notes</th><th style="width:6%">Qty</th><th style="width:10%">BDT</th><th>Source</th></tr>
+</thead>
+<tbody>
+<tr><td>Machined frame, crank disc, con-rod, linear guide</td><td>Aluminium, lathe and drilling work; local workshop</td><td class="ctr">1 set</td><td class="num">≈4,500</td><td>Local machine shop</td></tr>
+<tr><td>Crankshaft bearings</td><td>2 × 608ZZ, or UCP204 pillow blocks for a stiffer frame</td><td class="ctr">1 set</td><td class="num">≈600</td><td>Nawabpur Road</td></tr>
+<tr><td>Shaft collars, crank pin, fasteners</td><td>Grade 8.8 bolts — the crank pin carries about 550 N in shear</td><td class="ctr">—</td><td class="num">≈400</td><td>Nawabpur Road</td></tr>
+<tr><td>Rigid shaft coupler 8→10 mm</td><td>Only if you remove the chuck and couple directly to the gearbox output</td><td class="ctr">1</td><td class="num">145–299</td><td><a href="https://store.roboticsbd.com/170-couplings">RoboticsBD couplings</a></td></tr>
+<tr><td>Flywheel disc, 0.5–1 kg</td><td>Bolted or welded to the crank disc. A single-throw crank against a springy chest hammers badly without inertia</td><td class="ctr">1</td><td class="num">≈300</td><td>Local machine shop</td></tr>
+<tr><td>Sternal pad (80 mm PUCK) + straps</td><td>3D-print the pad housing; foam core with vinyl cover</td><td class="ctr">1</td><td class="num">≈2,200</td><td>3D print + local</td></tr>
+</tbody>
+</table>
+
+<div class="note">
+<strong>No belt or chain reduction is included</strong> — at r = 20 mm you do not need one. If you later insist on a 25–30 mm pin for a full 50–60 mm guideline stroke at 110 cpm, add a <strong>2:1 chain drive using 08B sprockets</strong> from a motorcycle parts shop. Do <em>not</em> use a 6 mm GT2 belt: at 15+ N·m the belt tension exceeds roughly 1 kN and it will strip.
+</div>
+
+<h2>6. Interface, safety and build</h2>
+<table>
+<thead>
+<tr><th style="width:24%">Part</th><th style="width:30%">Notes</th><th style="width:6%">Qty</th><th style="width:10%">BDT</th><th>Source</th></tr>
+</thead>
+<tbody>
+<tr><td>0.96 in I2C OLED (SSD1306)</td><td>Depth, rate, quality score, battery</td><td class="ctr">1</td><td class="num">395</td><td><a href="https://store.roboticsbd.com/arduino-shield/1328-096-inch-i2c-oled-display-white-robotics-bangladesh.html">RoboticsBD</a></td></tr>
+<tr><td>Micro limit switches</td><td>Home, over-travel, cover interlock</td><td class="ctr">3</td><td class="num">130 ea</td><td><a href="https://store.roboticsbd.com/electronic-switches/1369-micro-limit-switches-robotics-bangladesh.html">RoboticsBD</a></td></tr>
+<tr><td>Roller-lever endstop</td><td>Hard mechanical stop at maximum depth</td><td class="ctr">1</td><td class="num">150</td><td><a href="https://store.roboticsbd.com/sensors/2832-roller-lever-endstop-limit-switch-module-robotics-bangladesh.html">RoboticsBD</a></td></tr>
+<tr><td>Buzzer, LEDs, 3 push buttons, wire, heatshrink</td><td>Local interface and harness</td><td class="ctr">—</td><td class="num">≈600</td><td><a href="https://store.roboticsbd.com/">RoboticsBD</a> / local</td></tr>
+<tr><td>E-stop mushroom, 22 mm, NC contact</td><td>Wire straight into the driver enable — not through the ESP32</td><td class="ctr">1</td><td class="num">≈350</td><td>Nawabpur Road</td></tr>
+<tr><td>Enclosure and PCB fabrication</td><td>Laser-cut acrylic or 3D-printed case; single PCB for the harness</td><td class="ctr">1</td><td class="num">≈2,000</td><td>Local / PCB fab</td></tr>
+</tbody>
+</table>
+
+<div class="total">Estimated total, excluding contingency <span>≈ BDT 21,000 – 22,500</span></div>
+<p class="small">Roughly BDT 17,800 if the drill's existing battery and charger are reused. Add 10% contingency for a budget of about BDT 24,000, still inside the BDT 25,000 target. Machined-part, pad and enclosure figures are workshop estimates, not retail quotes.</p>
+
+<h2>7. Where to buy</h2>
+<ul>
+<li><strong>Electronics:</strong> <a href="https://store.roboticsbd.com/">RoboticsBD</a> (Uttara, Dhaka — store pickup, free shipping over BDT 5,000), <a href="https://techshopbd.com/">TechShopBD</a> (Elephant Road), <a href="https://www.bdtronics.com/">BDTronics</a>, <a href="https://bme.com.bd/">BME</a>.</li>
+<li><strong>Mechanical:</strong> Nawabpur Road and local machine shops for bearings, shafts, collars, fasteners, aluminium stock and the E-stop; a lathe shop for the crank disc and connecting rod.</li>
+<li><strong>Pad housing:</strong> any 3D printing service in Dhaka; print in PETG or ABS, not PLA, given contact pressure and cleaning.</li>
+</ul>
+
+<h2>8. Three things that will break the build if missed</h2>
+<ol>
+<li><strong>Heatsink the BTS7960 and fuse at 30 A.</strong> A 20 N·m drill's stall current will destroy the module otherwise.</li>
+<li><strong>Never start testing with the crank pin at 25 mm.</strong> Build at 20 mm, log force from the load cell and current from the ACS758, and lengthen the pin only while current stays below about 20 A at 110 cpm.</li>
+<li><strong>Set the drill clutch to drill mode</strong> (past the last numbered setting). In a clutch position it will ratchet continuously under load and wear out; the software current limit plus the load cell are the torque protection instead.</li>
+</ol>
+
+<h2>9. Limitations of this list</h2>
+<ul>
+<li>The drill's <strong>actual torque curve is unverified</strong>. A "20 N·m" drill spec is normally the maximum at near-stall, not continuous output, so treat the 20 mm crank as provisional until bench testing.</li>
+<li>Prices are live retail listings as of 2 December 2026 and move by roughly 10–15%; ACS758 pricing in particular varies between sellers.</li>
+<li>The machined mechanism, sternal pad and enclosure costs are estimates that depend on the workshop; get a quotation before committing the budget.</li>
+</ul>
+
+<footer>
+IoT-Based Automated CPR Machine — Bill of Materials for a 12 V drill-motor drive. Prepared as a companion to the project proposal. Clinical use requires validation on a manikin and independent review; this is a prototype specification, not a certified medical device.
+</footer>
+
+</body>
+</html>
